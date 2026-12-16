@@ -1,0 +1,251 @@
+<h1 id="mistress-raina-guide">Mistress Raina Guide</h1>
+<p>Dec 13, 2026</p>
+<p>Mistress Raina is a second bot that runs next to Vex. She is a statuesque blonde, 5'8" with long legs and an athletic build, fond of white and pink, and a softer dominant than Vex. She has two jobs:</p>
+<ol>
+  <li><strong>The flash channel.</strong> Everything posted in 🔞┇nsfw-flash is deleted 7 minutes after it is posted.</li>
+  <li><strong>The roleplay channel.</strong> She chats and runs scenes there, warm and playful where Vex is stern.</li>
+</ol>
+<p>Raina is a separate program with her own Discord bot token. She shares Vex's member database, so people opt in once.</p>
+<h2 id="what-you-need">What you need</h2>
+<table>
+  <thead>
+    <tr>
+      <th>You need</th>
+      <th>Details</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The Raina folder</td>
+      <td>The <code>bot</code> folder in this project. Keep it apart from Vex's folder, for example <code>C:\Raina</code></td>
+    </tr>
+    <tr>
+      <td>A new Discord bot</td>
+      <td>Her own application and token (Part 1). Never reuse Vex's token</td>
+    </tr>
+    <tr>
+      <td>Python 3.13</td>
+      <td>The same one Vex uses</td>
+    </tr>
+    <tr>
+      <td>An AI backend</td>
+      <td>Ollama on this PC (the same one Vex uses), or an Anthropic key</td>
+    </tr>
+    <tr>
+      <td>Manage Server on the server</td>
+      <td>To invite her and set the flash channel permissions</td>
+    </tr>
+  </tbody>
+</table>
+<h2 id="part-1-create-her-discord-bot">Part 1: Create her Discord bot</h2>
+<ol>
+  <li>Go to discord.com/developers/applications and click <strong>New Application</strong>. Name it Raina.</li>
+  <li>Open <strong>Bot</strong>, click <strong>Reset Token</strong>, copy it. This is her <code>DISCORD_TOKEN</code>. Never post it anywhere.</li>
+  <li>Under <strong>Privileged Gateway Intents</strong> switch <strong>Message Content Intent</strong> on and save.</li>
+  <li>Leave <strong>Public Bot</strong> off.</li>
+  <li>Optional: upload a profile picture for her on the same page.</li>
+</ol>
+<h2 id="part-2-invite-her-and-set-permissions">Part 2: Invite her and set permissions</h2>
+<ol>
+  <li>In the Developer Portal open <strong>OAuth2</strong>, then <strong>URL Generator</strong>.</li>
+  <li>Scopes: <code>bot</code> and <code>applications.commands</code>.</li>
+  <li>Permissions: View Channel, Send Messages, Read Message History, Embed Links, Attach Files, <strong>Manage Messages</strong>, Connect and Speak.</li>
+  <li>Open the generated link and pick your server.</li>
+  <li><strong>Flash channel:</strong> make sure her role has View Channel, Read Message History and <strong>Manage Messages</strong> in 🔞┇nsfw-flash. This is what lets her delete other people's messages. If the channel hides itself from most roles, add Raina's role to it.</li>
+  <li><strong>Roleplay channel:</strong> she needs View Channel, Send Messages and Read Message History there. The channel must be age-restricted, just as for Vex.</li>
+</ol>
+<h2 id="part-3-install-her-windows-11">Part 3: Install her (Windows 11)</h2>
+<ol>
+  <li>Copy the <code>bot</code> folder to <code>C:\Raina</code>.</li>
+  <li>In PowerShell:</li>
+</ol>
+<pre><code>cd C:\Raina
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+</code></pre>
+<ol start="3">
+  <li>Copy <code>.env.example</code> to <code>.env</code> (<code>Copy-Item .env.example .env</code>) and fill in, with no spaces around <code>=</code>:</li>
+</ol>
+<pre><code>DISCORD_TOKEN=her-token-from-part-1
+LLM_BACKEND=ollama
+OLLAMA_MODEL=llama3.1:8b
+ALLOWED_CHANNEL_IDS=the-roleplay-channel-id
+FLASH_DELETE_MINUTES=7
+DB_PATH=M:\BoundDesires_Discord\MsVex_Ollama_Test\bot\vex.db
+GUILD_ID=your-server-id
+</code></pre>
+<ol start="4">
+  <li><code>DB_PATH</code> must be the full path to <strong>Vex's</strong> <code>vex.db</code>. That is how Raina knows who has opted in, their titles and their limits. If you leave it out, she makes her own empty database and nobody is opted in.</li>
+  <li>The flash channel is found by name: any channel with <code>nsfw-flash</code> in its name matches 🔞┇nsfw-flash. To be exact, put its ID in <code>FLASH_CHANNEL_IDS</code> instead.</li>
+  <li>Start her: <code>python bot.py</code>, or double-click <code>start-raina.bat</code>.</li>
+</ol>
+<p>When she starts, the console says <code>Logged in as Raina</code> with the build name, then a line like <code>Flash channel: #🔞┇nsfw-flash in Bound Desires: deleting after 7 minutes. ready</code>. If it says MISSING PERMISSIONS, go back to Part 2, step 5.</p>
+<h2 id="part-4-test-her">Part 4: Test her</h2>
+<ol>
+  <li>Post something in 🔞┇nsfw-flash. It should vanish about 7 minutes later.</li>
+  <li>As a mod, run <code>/flash status</code> to see which channel she watches and whether her permissions are right.</li>
+  <li>In the roleplay channel, @mention Raina. She should answer, warmer than Vex.</li>
+  <li>Run <code>/flash sweep</code> to clean up right now.</li>
+</ol>
+<h2 id="start-at-login">Start at login</h2>
+<p>Double-click <code>install-autostart.bat</code> once. She then starts each time you log in, waits for the network, starts Ollama if needed, writes her log to <code>rainalog.txt</code> and restarts after a crash. <code>remove-autostart.bat</code> turns it off. Locking the PC does not stop her; sleep, shutdown or signing out does.</p>
+<h2 id="how-the-flash-cleaner-works">How the flash cleaner works</h2>
+<ul>
+  <li>Every message posted in the flash channel gets a timer. When it runs out the message is deleted. This includes messages from bots and from moderators.</li>
+  <li>Every minute she also sweeps the channel and deletes anything older than the limit. This catches messages posted while she was offline, so after a restart the channel is cleaned within about a minute.</li>
+  <li><strong>Pinned messages are never deleted.</strong></li>
+  <li>Deleting happens only while she is running. If her PC is off, messages stay until she is back.</li>
+  <li>She does not store or read what is posted there. The cleaner only deletes it.</li>
+  <li>She does not scan images in that channel. Vex's image scanner only watches Vex's channel.</li>
+  <li>Change the time with <code>FLASH_DELETE_MINUTES</code> (for example <code>10</code>) and restart her.</li>
+</ul>
+<h2 id="in-the-roleplay-channel">In the roleplay channel</h2>
+<ul>
+  <li>She answers when someone @mentions her, replies to her message, or while a scene she is running is on. She does not answer every message the way Vex can with <code>CHAT_CHANNEL_IDS</code>. This keeps the two of them from talking over each other.</li>
+  <li>Vex and Raina ignore each other's messages. Members can talk to either one by mentioning her.</li>
+  <li>She follows the same rules as Vex: dominant play only with people who opted in, limits are absolute, <code>yellow</code> slows her down, <code>touch grass</code> stops everything, and nothing involving minors or ageplay. The under-18 and ageplay checks run in code.</li>
+  <li>Dominants and dommes (set with Vex's <code>/myrole</code>, or a Discord role named Dominant, Dom or Domme) are treated as equals.</li>
+  <li>She is gentler than Vex: praise comes easily, corrections are lighter, but she still holds the line.</li>
+</ul>
+<h3 id="her-commands">Her commands</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>/roleplay start &lt;scenario&gt;</code></td>
+      <td>Start a scene. Needs <code>/optin</code> (Vex's command) and an age-restricted channel</td>
+    </tr>
+    <tr>
+      <td><code>/roleplay stop</code></td>
+      <td>End the scene</td>
+    </tr>
+    <tr>
+      <td><code>/reset</code></td>
+      <td>Wipe her memory of the channel and end any scene</td>
+    </tr>
+    <tr>
+      <td><code>/flash status</code></td>
+      <td>Mods: which channels she cleans and whether her permissions are right</td>
+    </tr>
+    <tr>
+      <td><code>/flash sweep</code></td>
+      <td>Mods: delete everything past the time limit right now</td>
+    </tr>
+    <tr>
+      <td><code>/rainapic [category]</code></td>
+      <td>A photo of her, as an embed. Age-restricted channel and <code>/optin</code> required</td>
+    </tr>
+    <tr>
+      <td><code>/gif &lt;words&gt;</code></td>
+      <td>A reaction GIF</td>
+    </tr>
+    <tr>
+      <td><code>/kinkgif &lt;category&gt;</code></td>
+      <td>A GIF from the server's GIF library (shared with Vex). Age-restricted channel and <code>/optin</code> required</td>
+    </tr>
+    <tr>
+      <td><code>/join</code>, <code>/leave</code></td>
+      <td>She joins or leaves the voice channel you are in (do <code>/join</code> again after every restart)</td>
+    </tr>
+    <tr>
+      <td><code>/say &lt;text&gt;</code></td>
+      <td>She says it aloud in voice</td>
+    </tr>
+    <tr>
+      <td>`/voice on</td>
+      <td>off`</td>
+    </tr>
+    <tr>
+      <td><code>/voicestyle</code></td>
+      <td>Mods: choose her local Kokoro voice (US <code>af_RainaWarm</code> or UK <code>b_RainaSweet</code>)</td>
+    </tr>
+  </tbody>
+</table>
+<p>Members run <code>/optin</code>, <code>/optout</code>, <code>/limits</code>, <code>/title</code>, <code>/myrole</code> and <code>/forgetme</code> with <strong>Vex</strong>. Raina reads the same profiles.</p>
+<h2 id="her-voice">Her voice</h2>
+<ul>
+  <li>Needs <strong>ffmpeg</strong> on PATH and the packages in <code>requirements.txt</code> (<code>pip install -r requirements.txt</code> inside her <code>.venv</code>).</li>
+  <li>Out of the box she uses edge-tts (<code>TTS_VOICE</code>, default <code>en-US-AriaNeural</code>). For a local voice set <code>TTS_ENGINE=kokoro</code> in <code>.env</code> and put <code>kokoro-v1.0.onnx</code> and <code>voices-v1.0.bin</code> in her bot folder (copy them from Vex's), after installing <code>kokoro-onnx</code> and <code>numpy</code>.</li>
+  <li>She never reads <em>actions</em>, (asides) or [bracketed notes] aloud, and says a member's title instead of reading their username. Long replies are spoken in pieces.</li>
+  <li>Vex and Raina can sit in the same voice channel at once. Do not turn <code>/voice on</code> for both unless you want them talking over each other.</li>
+</ul>
+<h2 id="her-photos">Her photos</h2>
+<ul>
+  <li>Put pictures in <code>bot\pics\&lt;category&gt;\</code> (for example <code>pics\portraits</code>, <code>pics\outfits</code>, <code>pics\heels</code>, <code>pics\implements</code>, <code>pics\dungeon</code>, <code>pics\in-charge</code>). The folder name is the category. See <code>pics\README.txt</code>.</li>
+  <li>She has no photos until you add some. Until then she just says she has none yet.</li>
+  <li>Members can ask in chat ("Raina, show me a photo", "send a pic of your gloves") or use <code>/rainapic</code>. Only in age-restricted channels, only for opted-in members.</li>
+  <li>Now and then she drops a photo on her own after a reply (<code>PIC_CHANCE</code>, <code>PIC_COOLDOWN</code> in <code>.env</code>; <code>PIC_CHANCE=0</code> turns it off). The word list that decides which folder fits is at the top of <code>rainapics.py</code>.</li>
+</ul>
+<h2 id="her-gifs">Her GIFs</h2>
+<ul>
+  <li>She adds reaction GIFs herself now and then, and kink GIFs from the shared GIF library for opted-in members in age-restricted channels. The library and its mod tools (<code>/gifadd</code>, <code>/gifblock</code> and the rest) live in <strong>Vex</strong>; set <code>DB_PATH</code> to Vex's <code>vex.db</code> so she uses the same library.</li>
+</ul>
+<h2 id="change-her-personality">Change her personality</h2>
+<p>Her personality is a plain text file, <code>persona.txt</code>, in her folder. Edit it in Notepad and restart her. Her appearance, style, favorites and strictness are all in there. Keep the sections HOW YOU HANDLE CONSENT and LINES YOU HOLD; the safewords and age checks also run in code, but the persona text is what keeps her replies in line.</p>
+<h2 id="fixing-common-problems">Fixing common problems</h2>
+<table>
+  <thead>
+    <tr>
+      <th>What you see</th>
+      <th>What to do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Console: MISSING PERMISSIONS for the flash channel</td>
+      <td>Give her role View Channel, Read Message History and Manage Messages in that channel</td>
+    </tr>
+    <tr>
+      <td>Messages in the flash channel are not deleted</td>
+      <td>Check the console line at startup. Run <code>/flash status</code>. Check the channel name contains <code>nsfw-flash</code>, or set <code>FLASH_CHANNEL_IDS</code></td>
+    </tr>
+    <tr>
+      <td>"No flash channel found"</td>
+      <td>The name does not match. Set <code>FLASH_CHANNEL_IDS</code> to the channel ID</td>
+    </tr>
+    <tr>
+      <td>She says nobody is opted in</td>
+      <td><code>DB_PATH</code> is missing or wrong. Point it at Vex's <code>vex.db</code> (full path) and restart her</td>
+    </tr>
+    <tr>
+      <td>Slash commands do not show</td>
+      <td>Re-invite her with both scopes, set <code>GUILD_ID</code>, and restart her</td>
+    </tr>
+    <tr>
+      <td>Commands show twice</td>
+      <td>Restart her. When <code>GUILD_ID</code> is set she clears the old global copies</td>
+    </tr>
+    <tr>
+      <td><code>/rainapic</code> says she has no photos</td>
+      <td>Add pictures to <code>bot\\pics\\&lt;category&gt;\\</code> and restart her</td>
+    </tr>
+    <tr>
+      <td>She joins voice but says nothing</td>
+      <td>ffmpeg on PATH? <code>PyNaCl&gt;=1.6.2</code> and <code>davey&lt;0.2</code> installed? Run <code>/leave</code> then <code>/join</code>. Check the console</td>
+    </tr>
+    <tr>
+      <td>She does not answer</td>
+      <td>She needs an @mention or a reply. Check <code>ALLOWED_CHANNEL_IDS</code> and the channel permissions</td>
+    </tr>
+    <tr>
+      <td>Privileged intent error</td>
+      <td>Turn on Message Content Intent (Part 1)</td>
+    </tr>
+    <tr>
+      <td>AI backend error</td>
+      <td>Start Ollama, or check the key and billing</td>
+    </tr>
+  </tbody>
+</table>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+  <li>Raina and Vex each need their own window (or their own start file). Run both.</li>
+  <li>Both can use the same Ollama. A slower PC will answer more slowly when both reply at once.</li>
+  <li>Raina is an AI, can misjudge, and needs moderators nearby just like Vex.</li>
+</ul>
